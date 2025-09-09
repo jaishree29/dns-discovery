@@ -1,0 +1,5 @@
+one.one.one.one
+dns.google
+dns.quad9.net
+dns.nextdns.io
+dns.adguard-dns.com
