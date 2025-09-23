@@ -4,9 +4,9 @@
 This toolkit is designed to conduct a large-scale analysis of the secure DNS landscape within a specific geographical region (e.g., India).  
 It employs a **dual-method approach** to discover and verify servers that support modern encrypted DNS protocols, including:  
 
+- **Standard DNS**
 - **DNS over TLS (DoT)**  
 - **DNS over HTTPS (DoH)**  
-- **DNS over QUIC (DoQ)**  
 
 The project provides a **comprehensive, data-driven overview** of secure DNS adoption, moving beyond publicly known resolvers to uncover the entire accessible infrastructure.
 
@@ -15,7 +15,7 @@ The project provides a **comprehensive, data-driven overview** of secure DNS ado
 ## 🚀 Key Features
 
 - **Multi-Protocol Scanning**  
-  Detects Standard DNS (UDP/53), DoT (TCP/853), DoH (TCP/443), and DoQ (UDP/853).
+  Detects Standard DNS (UDP/53), DoT (TCP/853) and DoH (TCP/443).
 
 - **Dual-Method Discovery**  
   - *Wide Net IP Scan*: Scans entire IP ranges for a country to find all publicly accessible servers.  
@@ -28,7 +28,7 @@ The project provides a **comprehensive, data-driven overview** of secure DNS ado
   Concurrent processing and batching allow scanning of millions of IPs/domains without crashing.  
 
 - **Intelligent Scanning**  
-  Employs reverse DNS lookups and Name Server analysis for improved DoT/DoQ detection.  
+  Employs reverse DNS lookups and Name Server analysis for improved DoH/DoT detection.  
 
 - **Structured Reporting**  
   Outputs clean `.csv` reports for research and analysis.  

@@ -1,60 +1,15 @@
-Queried_Domain,IP_Address,IP_Source,Supports_Standard_DNS,Supports_DoT,Supports_DoH,Supports_DoQ
-google.com,142.251.42.46,Direct,No,No,Yes,No
-google.com,216.239.32.10,NS (ns1.google.com.),Yes,No,No,No
-googleapis.com,216.239.32.10,NS (ns1.google.com.),Yes,No,No,No
-youtube.com,216.239.32.10,NS (ns1.google.com.),Yes,No,No,No
-google.com,216.239.34.10,NS (ns2.google.com.),Yes,No,No,No
-googleapis.com,216.239.34.10,NS (ns2.google.com.),Yes,No,No,No
-youtube.com,216.239.34.10,NS (ns2.google.com.),Yes,No,No,No
-google.com,216.239.36.10,NS (ns3.google.com.),Yes,No,No,No
-googleapis.com,216.239.36.10,NS (ns3.google.com.),Yes,No,No,No
-youtube.com,216.239.36.10,NS (ns3.google.com.),Yes,No,No,No
-google.com,216.239.38.10,NS (ns4.google.com.),Yes,No,No,No
-googleapis.com,216.239.38.10,NS (ns4.google.com.),Yes,No,No,No
-youtube.com,216.239.38.10,NS (ns4.google.com.),Yes,No,No,No
-mail.ru,90.156.232.4,Direct,No,No,Yes,No
-mail.ru,89.221.239.1,Direct,No,No,Yes,No
-mail.ru,185.180.201.1,Direct,No,No,Yes,No
-mail.ru,217.69.139.112,NS (ns1.mail.ru.),No,No,No,No
-dzen.ru,217.69.139.112,NS (ns1.mail.ru.),No,No,No,No
-mail.ru,94.100.180.138,NS (ns2.mail.ru.),No,No,No,No
-dzen.ru,94.100.180.138,NS (ns2.mail.ru.),No,No,No,No
-microsoft.com,13.107.246.68,Direct,No,No,Yes,No
-microsoft.com,13.107.206.39,NS (ns4-39.azure-dns.info.),No,No,No,No
-microsoft.com,13.107.222.39,NS (ns3-39.azure-dns.org.),No,No,No,No
-microsoft.com,150.171.16.39,NS (ns2-39.azure-dns.net.),No,No,No,No
-microsoft.com,150.171.10.39,NS (ns1-39.azure-dns.com.),No,No,No,No
-facebook.com,57.144.124.1,Direct,No,No,Yes,No
-facebook.com,129.134.30.12,NS (a.ns.facebook.com.),No,No,No,No
-facebook.com,185.89.218.12,NS (c.ns.facebook.com.),No,No,No,No
-facebook.com,185.89.219.12,NS (d.ns.facebook.com.),No,No,No,No
-facebook.com,129.134.31.12,NS (b.ns.facebook.com.),No,No,No,No
-amazonaws.com,72.21.206.80,Direct,No,No,No,No
-amazonaws.com,207.171.166.22,Direct,No,No,No,No
-amazonaws.com,72.21.210.29,Direct,No,No,No,No
-amazonaws.com,205.251.195.199,NS (ns-967.awsdns-56.net.),No,No,No,No
-amazonaws.com,205.251.198.134,NS (ns-1670.awsdns-16.co.uk.),No,No,No,No
-amazonaws.com,205.251.197.41,NS (ns-1321.awsdns-37.org.),No,No,No,No
-amazonaws.com,205.251.192.27,NS (ns-27.awsdns-03.com.),No,No,No,No
-googleapis.com,142.250.70.100,Direct,No,No,Yes,No
-dzen.ru,185.180.200.2,Direct,No,No,Yes,No
-dzen.ru,5.61.23.39,Direct,No,No,Yes,No
-dzen.ru,83.222.28.15,Direct,No,No,Yes,No
-cloudflare.com,104.16.132.229,Direct,No,No,Yes,No
-cloudflare.com,104.16.133.229,Direct,No,No,Yes,No
-cloudflare.com,162.159.2.9,NS (ns5.cloudflare.com.),No,No,No,No
-cloudflare.com,162.159.9.55,NS (ns5.cloudflare.com.),No,No,No,No
-cloudflare.com,162.159.6.6,NS (ns7.cloudflare.com.),No,No,No,No
-cloudflare.com,162.159.4.8,NS (ns7.cloudflare.com.),No,No,No,No
-cloudflare.com,162.159.3.11,NS (ns6.cloudflare.com.),No,No,No,No
-cloudflare.com,162.159.5.6,NS (ns6.cloudflare.com.),No,No,No,No
-cloudflare.com,162.159.1.33,NS (ns4.cloudflare.com.),No,No,No,No
-cloudflare.com,162.159.8.55,NS (ns4.cloudflare.com.),No,No,No,No
-cloudflare.com,162.159.0.33,NS (ns3.cloudflare.com.),No,No,No,No
-cloudflare.com,162.159.7.226,NS (ns3.cloudflare.com.),No,No,No,No
-youtube.com,142.250.192.46,Direct,No,No,Yes,No
-apple.com,17.253.144.10,Direct,No,No,Yes,No
-apple.com,17.253.207.1,NS (b.ns.apple.com.),No,No,No,No
-apple.com,204.19.119.1,NS (c.ns.apple.com.),No,No,No,No
-apple.com,17.253.200.1,NS (a.ns.apple.com.),No,No,No,No
-apple.com,204.26.57.1,NS (d.ns.apple.com.),No,No,No,No
+Queried_Domain,IP_Address,IP_Source,Supports_Standard_DNS,Supports_DoT,Supports_DoH
+one.one.one.one,1.0.0.1,Direct,Yes,Yes,Yes
+one.one.one.one,1.1.1.1,Direct,Yes,Yes,Yes
+dns.google,8.8.8.8,Direct,Yes,Yes,Yes
+dns.google,8.8.4.4,Direct,Yes,Yes,Yes
+dns.google,216.239.38.114,NS (ns4.zdns.google.),No,No,No
+dns.google,216.239.36.114,NS (ns3.zdns.google.),No,No,No
+dns.google,216.239.32.114,NS (ns1.zdns.google.),No,No,No
+dns.google,216.239.34.114,NS (ns2.zdns.google.),No,No,No
+dns.quad9.net,149.112.112.112,Direct,Yes,Yes,Yes
+dns.quad9.net,9.9.9.9,Direct,Yes,Yes,Yes
+dns.nextdns.io,65.20.73.163,Direct,No,Yes,Yes
+dns.nextdns.io,103.150.187.108,Direct,No,Yes,Yes
+dns.adguard-dns.com,94.140.14.14,Direct,Yes,Yes,Yes
+dns.adguard-dns.com,94.140.15.15,Direct,Yes,Yes,Yes

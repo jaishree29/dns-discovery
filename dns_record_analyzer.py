@@ -6,12 +6,11 @@ import asyncio
 import csv
 import time
 from collections import defaultdict
-from aioquic.asyncio import connect
-from aioquic.quic.configuration import QuicConfiguration
 from typing import Optional, cast
 
+
 # --- Configuration ---
-DOMAIN_DATA_FILE = 'top-1m-domains.txt'
+DOMAIN_DATA_FILE = 'test_dns_sample.txt'
 OUTPUT_CSV_FILE = 'domain_scan_results.csv'
 TIMEOUT = 3
 MAX_DOMAINS_TO_SCAN = 10
@@ -21,65 +20,122 @@ CONCURRENT_SCANS = 10
 DNS_PORT = 53
 DOT_PORT = 853
 DOH_PORT = 443
-DOQ_PORT = 853
 
 # --- Helper Functions ---
 
 def check_standard_dns(ip: str) -> bool:
+    """Check for standard DNS with improved error handling and multiple test queries."""
     resolver = dns.resolver.Resolver()
     resolver.nameservers = [ip]
     resolver.timeout = TIMEOUT
     resolver.lifetime = TIMEOUT
-    try:
-        resolver.resolve('google.com', 'A')
-        return True
-    except Exception:
-        return False
+
+    # Multiple test domains for better reliability
+    test_domains = ['google.com', 'cloudflare.com', 'example.com']
+
+    for domain in test_domains:
+        try:
+            resolver.resolve(domain, 'A')
+            return True
+        except Exception:
+            continue
+    return False
+
 
 def check_dot(ip: str, domain_for_sni: str) -> bool:
-    """Check for DoT, using the domain for SNI."""
+    """Check for DoT with improved error handling and SNI fallback."""
     try:
         context = ssl.create_default_context()
+        # Trying with SNI first
         with socket.create_connection((ip, DOT_PORT), timeout=TIMEOUT) as sock:
-            with context.wrap_socket(sock, server_hostname=domain_for_sni) as ssock:
+            try:
+                with context.wrap_socket(sock, server_hostname=domain_for_sni) as ssock:
+                    return True
+            except ssl.SSLError:
+                # Fallback: trying without SNI
+                pass
+
+        # Trying without SNI if the first attempt failed
+        with socket.create_connection((ip, DOT_PORT), timeout=TIMEOUT) as sock:
+            context_no_verify = ssl.create_default_context()
+            context_no_verify.check_hostname = False
+            context_no_verify.verify_mode = ssl.CERT_NONE
+            with context_no_verify.wrap_socket(sock) as ssock:
                 return True
-    except (socket.timeout, ssl.SSLError, ConnectionRefusedError, OSError):
+
+    except (socket.timeout, ssl.SSLError, ConnectionRefusedError, OSError, Exception):
         return False
+
+    return False
+
 
 def check_doh(ip: str, domain: str) -> bool:
-    headers = {'Host': domain}
-    try:
-        requests.get(f"https://{ip}", headers=headers, timeout=TIMEOUT, verify=False, allow_redirects=False)
-        return True
-    except requests.exceptions.RequestException:
-        return False
+    """Check for DoH with improved detection methods."""
+    # Common DoH endpoints to test
+    endpoints = [
+        '/dns-query',
+        '/resolve',
+        '/api/v1/doh',
+        '/'
+    ]
 
-async def check_doq(ip: str, domain_for_sni: str) -> bool:
-    """Check for DoQ, correctly using the domain for SNI."""
-    config = QuicConfiguration(is_client=True, verify_mode=ssl.CERT_NONE)
-    try:
-        async with connect(ip, DOQ_PORT, configuration=config, connect_timeout=TIMEOUT, server_name=domain_for_sni) as connection:
-            return True
-    except (asyncio.TimeoutError, ConnectionRefusedError, OSError, ConnectionError):
-        return False
-    except Exception:
-        return False
+    headers_list = [
+        {'Host': domain, 'Accept': 'application/dns-json'},
+        {'Host': domain, 'Accept': 'application/dns-message'},
+        {'Host': domain},
+        {'Accept': 'application/dns-json'},
+        {'Accept': 'application/dns-message'}
+    ]
+
+    for endpoint in endpoints:
+        for headers in headers_list:
+            try:
+                response = requests.get(
+                    f"https://{ip}{endpoint}", 
+                    headers=headers, 
+                    timeout=TIMEOUT, 
+                    verify=False, 
+                    allow_redirects=False
+                )
+                # Considering various response codes as positive indicators
+                if response.status_code in [200, 400, 405, 415, 501]:
+                    return True
+            except requests.exceptions.RequestException:
+                continue
+
+    return False
 
 
 async def scan_single_ip(ip: str, associated_domains: list):
     """
-    Scans a single, unique IP address for all supported DNS services.
+    Scans a single, unique IP address for DNS, DoT, and DoH services.
     Returns a dictionary with the IP and the services found.
     """
     print(f"[*] Scanning unique IP: {ip}")
     services = set()
     domain_for_sni = associated_domains[0] if associated_domains else ip
 
-    if check_standard_dns(ip): services.add('Standard_DNS')
-    if check_dot(ip, domain_for_sni): services.add('DoT')
-    if check_doh(ip, domain_for_sni): services.add('DoH')
-    if await asyncio.wait_for(check_doq(ip, domain_for_sni), timeout=TIMEOUT + 1):
-        services.add('DoQ')
+    # Checking each service
+    try:
+        if check_standard_dns(ip): 
+            services.add('Standard_DNS')
+            print(f"    -> {ip}: Standard DNS found")
+    except Exception as e:
+        print(f"    -> {ip}: Standard DNS check failed: {e}")
+
+    try:
+        if check_dot(ip, domain_for_sni): 
+            services.add('DoT')
+            print(f"    -> {ip}: DoT found")
+    except Exception as e:
+        print(f"    -> {ip}: DoT check failed: {e}")
+
+    try:
+        if check_doh(ip, domain_for_sni): 
+            services.add('DoH')
+            print(f"    -> {ip}: DoH found")
+    except Exception as e:
+        print(f"    -> {ip}: DoH check failed: {e}")
 
     return {'ip': ip, 'services': services}
 
@@ -94,7 +150,7 @@ def write_results_to_csv(filepath, ip_scan_results, ip_to_domain_map, ip_sources
         writer = csv.writer(f)
         writer.writerow([
             'Queried_Domain', 'IP_Address', 'IP_Source', 'Supports_Standard_DNS',
-            'Supports_DoT', 'Supports_DoH', 'Supports_DoQ'
+            'Supports_DoT', 'Supports_DoH'
         ])
 
         for ip, domains in ip_to_domain_map.items():
@@ -107,12 +163,12 @@ def write_results_to_csv(filepath, ip_scan_results, ip_to_domain_map, ip_sources
                     'Yes' if 'Standard_DNS' in services else 'No',
                     'Yes' if 'DoT' in services else 'No',
                     'Yes' if 'DoH' in services else 'No',
-                    'Yes' if 'DoQ' in services else 'No',
                 ])
     print(f"[+] Successfully saved report to '{filepath}'")
 
+
 async def main():
-    print("--- Starting Efficient Domain DNS Service Analyzer (v3) ---")
+    print("--- Starting Efficient Domain DNS Service Analyzer (v4) ---")
     try:
         with open(DOMAIN_DATA_FILE, 'r') as f:
             domains = [line.strip() for line in f if line.strip() and not line.startswith('#')]
@@ -151,30 +207,31 @@ async def main():
                     continue
         except (dns.resolver.NoAnswer, dns.resolver.NXDOMAIN, dns.exception.Timeout):
             pass
-    
+
     unique_ips_to_scan = list(ip_to_domain_map.keys())
     print(f"\n[+] Discovery complete. Found {len(unique_ips_to_scan)} unique IPs to scan.")
 
     # Scanning ---
     print("\n--- Scanning each unique IP address once ---")
     semaphore = asyncio.Semaphore(CONCURRENT_SCANS)
-    
+
     async def throttled_scan(ip):
         async with semaphore:
             return await scan_single_ip(ip, ip_to_domain_map[ip])
 
     tasks = [throttled_scan(ip) for ip in unique_ips_to_scan]
     results_or_exceptions = await asyncio.gather(*tasks, return_exceptions=True)
-    
+
     ip_scan_results = []
     for i, res in enumerate(results_or_exceptions):
         if isinstance(res, Exception):
             print(f"[!] Error scanning IP '{unique_ips_to_scan[i]}': {res}")
         else:
             ip_scan_results.append(res)
-            
+
     # --- Final Report ---
     write_results_to_csv(OUTPUT_CSV_FILE, ip_scan_results, ip_to_domain_map, ip_sources)
+
 
 if __name__ == "__main__":
     import urllib3
