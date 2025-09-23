@@ -77,4 +77,4 @@ The project provides a **comprehensive, data-driven overview** of secure DNS ado
 
 ### 2. Install Required Libraries
 ```bash
-pip install dnspython requests aioquic
+pip install dnspython requests
